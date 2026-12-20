@@ -1,0 +1,1763 @@
+[
+    {
+        "id": "tab_auto_smarthome",
+        "type": "tab",
+        "label": "Automatisations SmartHome",
+        "disabled": false,
+        "info": "Occupation calculée par passages porte + PIR, actions pilotées automatiquement"
+    },
+    {
+        "id": "tab_db_smarthome",
+        "type": "tab",
+        "label": "Persistance MariaDB",
+        "disabled": false,
+        "info": "Historisation continue des mesures et états d'actionneurs"
+    },
+    {
+        "id": "tab_ui_smarthome",
+        "type": "tab",
+        "label": "Dashboard SmartHome",
+        "disabled": false,
+        "info": "Interface Dashboard 2.0 (Mode, Capteurs, Actionneurs Device Shadow, Alertes)"
+    },
+    {
+        "id": "cfg_mqtt_broker",
+        "type": "mqtt-broker",
+        "name": "Broker MQTT (Mosquitto)",
+        "broker": "broker",
+        "port": 1883,
+        "clientid": "nodered_orchestrator",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "5",
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "cfg_mariadb",
+        "type": "MySQLdatabase",
+        "name": "MariaDB smarthome_db",
+        "host": "db",
+        "port": "3306",
+        "db": "smarthome_db",
+        "tz": "",
+        "charset": "UTF8"
+    },
+    {
+        "id": "ui_base_cfg",
+        "type": "ui-base",
+        "name": "Supervision Smart Home",
+        "path": "/dashboard",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false
+    },
+    {
+        "id": "ui_theme_cfg",
+        "type": "ui-theme",
+        "name": "Thème Sombre IoT",
+        "colors": {
+            "surface": "#1e293b",
+            "primary": "#1d4ed8",
+            "bgPage": "#f4f6f9",
+            "groupBg": "#ffffff",
+            "groupOutline": "#334155"
+        },
+        "sizes": {
+            "pagePadding": "12px",
+            "groupGap": "12px",
+            "groupBorderRadius": "8px",
+            "widgetGap": "12px",
+            "density": "default"
+        }
+    },
+    {
+        "id": "3eaee0b60d8ff5e6",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-node-mysql": "3.0.4",
+            "@flowfuse/node-red-dashboard": "1.38.0"
+        }
+    },
+    {
+        "id": "ui_auto_page",
+        "type": "ui-page",
+        "name": "Smart Home",
+        "ui": "ui_base_cfg",
+        "path": "/smart-home",
+        "icon": "home",
+        "layout": "grid",
+        "theme": "ui_theme_cfg",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": "0",
+                "cols": "3"
+            },
+            {
+                "name": "Tablet",
+                "px": "576",
+                "cols": "6"
+            },
+            {
+                "name": "Small Desktop",
+                "px": "768",
+                "cols": "9"
+            },
+            {
+                "name": "Desktop",
+                "px": "1024",
+                "cols": "12"
+            }
+        ],
+        "tabs": [],
+        "untabbedGroups": "tabs",
+        "order": 1,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "ui_auto_grp_mode",
+        "type": "ui-group",
+        "name": "Occupation auto & Sécurité",
+        "page": "ui_auto_page",
+        "width": "6",
+        "height": "1",
+        "order": 1,
+        "showTitle": true
+    },
+    {
+        "id": "ui_auto_grp_capteurs",
+        "type": "ui-group",
+        "name": "Capteurs Salon",
+        "page": "ui_auto_page",
+        "width": "6",
+        "height": "1",
+        "order": 2,
+        "showTitle": true
+    },
+    {
+        "id": "ui_auto_grp_actionneurs",
+        "type": "ui-group",
+        "name": "Commandes",
+        "page": "ui_auto_page",
+        "width": "6",
+        "height": "1",
+        "order": 4,
+        "showTitle": true
+    },
+    {
+        "id": "ui_auto_grp_alertes",
+        "type": "ui-group",
+        "name": "Journal des Alertes",
+        "page": "ui_auto_page",
+        "width": "12",
+        "height": "1",
+        "order": 6,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "428449723dc3c09b",
+        "type": "catch",
+        "z": "tab_db_smarthome",
+        "name": "Erreurs de traitement",
+        "scope": [
+            "a2acffda444cca10",
+            "fn_sql_mesure",
+            "fn_sql_etat",
+            "fn_sql_commande"
+        ],
+        "uncaught": false,
+        "x": 150,
+        "y": 400,
+        "wires": [
+            [
+                "ce2df65c6436e366",
+                "c04fd5f42fa51df1"
+            ]
+        ]
+    },
+    {
+        "id": "ce2df65c6436e366",
+        "type": "debug",
+        "z": "tab_db_smarthome",
+        "name": "debug 1",
+        "active": true,
+        "tosidebar": true,
+        "console": true,
+        "tostatus": false,
+        "complete": "error",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 420,
+        "y": 380,
+        "wires": []
+    },
+    {
+        "id": "c04fd5f42fa51df1",
+        "type": "function",
+        "z": "tab_db_smarthome",
+        "name": "Formater Erreur SQL",
+        "func": "let source = \"Inconnue\";\nlet detail = \"Erreur non spécifiée\";\n\nif (msg.error) {\n    // Exception interceptée par le nœud catch\n    source = (msg.error.source && msg.error.source.name) ? msg.error.source.name : \"Nœud Node-RED\";\n    detail = msg.error.message || JSON.stringify(msg.error);\n} else if (msg.payload && msg.payload.erreur) {\n    // Trame rejetée par le filtre de validation\n    source = msg.topic || \"Broker MQTT\";\n    detail = `${msg.payload.erreur} : ${JSON.stringify(msg.payload.data || msg.payload.brut)}`;\n}\n\nconst message = `[${source}] ${detail}`.substring(0, 250);\nconst modeMaison = global.get(\"mode_maison\") || \"PRESENCE\";\n\n// Requête paramétrée : plus de concaténation SQL\nmsg.topic = \"INSERT INTO evenements (niveau, categorie, message, mode_maison) VALUES (?, ?, ?, ?)\";\nmsg.payload = [\"ATTENTION\", \"SYSTEME\", message, modeMaison];\ndelete msg.error;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 420,
+        "y": 440,
+        "wires": [
+            [
+                "mysql_persist"
+            ]
+        ]
+    },
+    {
+        "id": "fn_mode_maison",
+        "type": "function",
+        "z": "tab_auto_smarthome",
+        "name": "Appliquer occupation automatique",
+        "func": "const mode = msg.payload;\nif (mode !== \"PRESENCE\" && mode !== \"ABSENCE\") {\n    node.warn(\"Mode automatique invalide ignoré : \" + JSON.stringify(mode));\n    return null;\n}\n\nconst nombre = Number.isInteger(msg.occupants) && msg.occupants >= 0\n    ? msg.occupants\n    : Number.isInteger(global.get(\"occupants\")) ? global.get(\"occupants\") : 0;\nglobal.set(\"occupants\", nombre);\nconst ancienMode = global.get(\"mode_maison\");\nglobal.set(\"mode_maison\", mode);\n\nconst shadow = global.get(\"shadow\") || {};\nconst etatAlarme = mode === \"ABSENCE\" ? \"ACTIVEE\" : \"DESACTIVEE\";\nconst alarme = shadow.alarme_maison;\nconst cmdAlarme = msg.skip_actuation || (alarme && alarme.desire === etatAlarme)\n    ? null\n    : { topic: \"maison/entree/actionneur/alarme_maison/commande\",\n        payload: { etat: etatAlarme, source: \"OCCUPATION_AUTO\" } };\nif (cmdAlarme) {\n    shadow.alarme_maison = Object.assign({}, alarme || {}, { desire: etatAlarme });\n    global.set(\"shadow\", shadow);\n}\n\nconst etatLampe = mode === \"ABSENCE\" ? \"OFF\" : \"ON\";\nconst lampe = shadow.lampe_salon;\nconst cmdLampe = msg.skip_actuation || (lampe && lampe.desire === etatLampe)\n    ? null\n    : { topic: \"maison/salon/actionneur/lampe_salon/commande\",\n        payload: { etat: etatLampe, source: \"OCCUPATION_AUTO\" } };\nif (cmdLampe) {\n    shadow.lampe_salon = Object.assign({}, lampe || {}, { desire: etatLampe });\n    global.set(\"shadow\", shadow);\n}\n\nconst logSql = ancienMode !== mode && !msg.initial ? {\n    topic: \"INSERT INTO evenements (niveau, categorie, message, mode_maison) VALUES (?, ?, ?, ?)\",\n    payload: [\"INFO\", \"MODE\", `Passage automatique en mode ${mode} (${nombre} occupant(s))`, mode]\n} : null;\nconst libelle = mode === \"PRESENCE\" ? \"PRESENCE\" : \"ABSENCE\";\nconst affichage = { payload: `Mode ${libelle} - ${nombre} occupant(s)` };\n\nreturn [[cmdAlarme, cmdLampe].filter(Boolean), logSql, affichage];",
+        "outputs": 3,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 430,
+        "y": 100,
+        "wires": [
+            [
+                "mqtt_out_auto"
+            ],
+            [
+                "mysql_out_auto"
+            ],
+            [
+                "lnk_out_mode_ui"
+            ]
+        ]
+    },
+    {
+        "id": "mqtt_in_entree",
+        "type": "mqtt in",
+        "z": "tab_auto_smarthome",
+        "name": "Capteurs Entrée (PIR + Porte)",
+        "topic": "maison/entree/capteur/+",
+        "qos": "1",
+        "datatype": "json",
+        "broker": "cfg_mqtt_broker",
+        "nl": false,
+        "rap": false,
+        "rh": 0,
+        "inputs": 0,
+        "x": 140,
+        "y": 360,
+        "wires": [
+            [
+                "fn_presence_tracker"
+            ]
+        ]
+    },
+    {
+        "id": "mqtt_in_occupation",
+        "type": "mqtt in",
+        "z": "tab_auto_smarthome",
+        "name": "Compteur d'occupation retenu",
+        "topic": "maison/systeme/occupation",
+        "qos": "1",
+        "datatype": "json",
+        "broker": "cfg_mqtt_broker",
+        "nl": false,
+        "rap": false,
+        "rh": 0,
+        "inputs": 0,
+        "x": 150,
+        "y": 320,
+        "wires": [
+            [
+                "fn_occupation_snapshot"
+            ]
+        ]
+    },
+    {
+        "id": "fn_occupation_snapshot",
+        "type": "function",
+        "z": "tab_auto_smarthome",
+        "name": "Restaurer le compteur MQTT",
+        "func": "const data = msg.payload;\nif (!data || !Number.isInteger(data.occupants) || data.occupants < 0) {\n    node.warn(\"Compteur d'occupation MQTT invalide.\");\n    return null;\n}\nconst mode = data.occupants > 0 ? \"PRESENCE\" : \"ABSENCE\";\nconst synchronized = global.get(\"occupants\") === data.occupants && global.get(\"mode_maison\") === mode;\nglobal.set(\"occupants\", data.occupants);\nreturn { payload: mode, occupants: data.occupants, initial: true, skip_actuation: synchronized };",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 420,
+        "y": 320,
+        "wires": [
+            [
+                "fn_mode_maison"
+            ]
+        ]
+    },
+    {
+        "id": "fn_presence_tracker",
+        "type": "function",
+        "z": "tab_auto_smarthome",
+        "name": "Compter les passages et signaler les intrusions",
+        "func": "const data = msg.payload;\nif (!data || typeof data !== \"object\") return null;\n\nconst stocke = global.get(\"occupants\");\nconst occupants = Number.isInteger(stocke) && stocke >= 0 ? stocke : 0;\nconst pending = context.get(\"pending\", \"memory\") || {};\nconst passages = context.get(\"passages\", \"memory\") || [];\n\nfunction commandeAlarme() {\n    const alarme = (global.get(\"shadow\") || {}).alarme_maison;\n    if (alarme && alarme.desire === \"ACTIVEE\" && alarme.rapporte === \"ACTIVEE\") return null;\n    return { topic: \"maison/entree/actionneur/alarme_maison/commande\",\n        payload: { etat: \"ACTIVEE\", source: \"SECURITE_AUTO\" } };\n}\n\nfunction alerte(message) {\n    const maintenant = Date.now();\n    if (maintenant - (context.get(\"derniere_alerte\", \"memory\") || 0) < 30000) return null;\n    context.set(\"derniere_alerte\", maintenant, \"memory\");\n    return { topic: \"INSERT INTO evenements (niveau, categorie, message, mode_maison) VALUES (?, ?, ?, ?)\",\n        payload: [\"CRITIQUE\", \"INTRUSION\", message, global.get(\"mode_maison\") || \"ABSENCE\"] };\n}\n\nif (data.type === \"porte\" && data.etat === \"OUVERTE\") {\n    const id = data.passage_id;\n    if (typeof id === \"string\" && id.length > 0) {\n        if (pending[id] || passages.includes(id)) return null;\n        const entree = { direction: data.direction };\n        entree.timer = setTimeout(() => {\n            const courant = context.get(\"pending\", \"memory\") || {};\n            if (!courant[id]) return;\n            delete courant[id];\n            context.set(\"pending\", courant, \"memory\");\n            const nombre = global.get(\"occupants\") || 0;\n            if (nombre === 0) node.send([null, alerte(\"Porte ouverte sans passage PIR confirmé.\") , commandeAlarme()]);\n        }, 10000);\n        pending[id] = entree;\n        context.set(\"pending\", pending, \"memory\");\n        return null;\n    }\n    if (occupants === 0) return [null, alerte(\"Ouverture de porte alors que la maison est vide.\"), commandeAlarme()];\n    return null;\n}\n\nif (data.type !== \"mouvement\" || data.etat !== \"DETECTE\") return null;\nconst id = data.passage_id;\nif (typeof id === \"string\" && id.length > 0 && [\"ENTREE\", \"SORTIE\"].includes(data.direction)) {\n    if (passages.includes(id)) return null;\n    const entree = pending[id];\n    if (!entree) return null;\n    clearTimeout(entree.timer);\n    delete pending[id];\n    context.set(\"pending\", pending, \"memory\");\n    if (entree.direction && entree.direction !== data.direction) {\n        node.warn(\"Direction PIR différente de l'événement de porte pour \" + id);\n        return null;\n    }\n    passages.push(id);\n    if (passages.length > 200) passages.shift();\n    context.set(\"passages\", passages, \"memory\");\n\n    const direction = data.direction;\n    const nouveauNombre = direction === \"ENTREE\" ? occupants + 1 : Math.max(0, occupants - 1);\n    if (direction === \"SORTIE\" && occupants === 0) {\n        return [null, alerte(\"Sortie détectée alors que le compteur d'occupation est déjà à zéro.\"), commandeAlarme()];\n    }\n    global.set(\"occupants\", nouveauNombre);\n    const mode = nouveauNombre > 0 ? \"PRESENCE\" : \"ABSENCE\";\n    const modeMsg = { payload: mode, occupants: nouveauNombre };\n    const passageSql = { topic: \"INSERT INTO evenements (niveau, categorie, message, mode_maison) VALUES (?, ?, ?, ?)\",\n        payload: [\"INFO\", \"PASSAGE\", `${direction === \"ENTREE\" ? \"Entrée\" : \"Sortie\"} — ${nouveauNombre} occupant(s)`, mode] };\n    return [modeMsg, passageSql, null];\n}\n\nif (occupants === 0) {\n    return [null, alerte(\"Mouvement PIR détecté sans passage entrée/sortie confirmé.\"), commandeAlarme()];\n}\nreturn null;",
+        "outputs": 3,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 450,
+        "y": 400,
+        "wires": [
+            [
+                "fn_mode_maison"
+            ],
+            [
+                "mysql_out_auto"
+            ],
+            [
+                "mqtt_out_auto"
+            ]
+        ]
+    },
+    {
+        "id": "mqtt_in_temp",
+        "type": "mqtt in",
+        "z": "tab_auto_smarthome",
+        "name": "Capteur Température (salon)",
+        "topic": "maison/salon/capteur/temp_01",
+        "qos": "1",
+        "datatype": "json",
+        "broker": "cfg_mqtt_broker",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 160,
+        "y": 440,
+        "wires": [
+            [
+                "fn_thermostat"
+            ]
+        ]
+    },
+    {
+        "id": "fn_thermostat",
+        "type": "function",
+        "z": "tab_auto_smarthome",
+        "name": "Thermostat (hystérésis)",
+        "func": "const temp = Number(msg.payload && msg.payload.valeur);\nif (!Number.isFinite(temp)) return null;\n\nconst mode = global.get(\"mode_maison\") || \"PRESENCE\";\nconst chauffage = (global.get(\"shadow\") || {}).chauffage_salon;\nconst etatDesire = chauffage && [\"ON\", \"OFF\"].includes(chauffage.desire) ? chauffage.desire : null;\nconst etatRapporte = chauffage && [\"ON\", \"OFF\"].includes(chauffage.rapporte) ? chauffage.rapporte : null;\nconst dernierEtat = etatDesire || etatRapporte || context.get(\"chauffage_etat\") || \"OFF\";\n\nconst seuilBas = mode === \"ABSENCE\" ? 16.0 : 19.5;\nconst seuilHaut = mode === \"ABSENCE\" ? 17.5 : 21.0;\nlet nouvelEtat = null;\nif (temp < seuilBas && dernierEtat !== \"ON\") nouvelEtat = \"ON\";\nelse if (temp > seuilHaut && dernierEtat !== \"OFF\") nouvelEtat = \"OFF\";\nif (!nouvelEtat) return null;\n\ncontext.set(\"chauffage_etat\", nouvelEtat);\nreturn {\n    topic: \"maison/salon/actionneur/chauffage_salon/commande\",\n    payload: { etat: nouvelEtat, source: \"THERMOSTAT_AUTO\" }\n};",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 450,
+        "y": 460,
+        "wires": [
+            [
+                "mqtt_out_auto"
+            ]
+        ]
+    },
+    {
+        "id": "mqtt_out_auto",
+        "type": "mqtt out",
+        "z": "tab_auto_smarthome",
+        "name": "Commande Actionneurs MQTT",
+        "topic": "",
+        "qos": "1",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "cfg_mqtt_broker",
+        "x": 930,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "mysql_out_auto",
+        "type": "mysql",
+        "z": "tab_auto_smarthome",
+        "mydb": "cfg_mariadb",
+        "name": "MariaDB evenements",
+        "x": 840,
+        "y": 440,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "fn_sql_mesure",
+        "type": "function",
+        "z": "tab_db_smarthome",
+        "name": "SQL INSERT mesures",
+        "func": "const d = msg.payload;\nif (!d || !d.capteur_id) return null;\nconst ts = (d.ts || new Date().toISOString()).slice(0, 19).replace(\"T\", \" \");\nmsg.topic = \"INSERT INTO mesures (capteur_id, piece, type_mesure, valeur_num, valeur_texte, unite, horodatage_objet) VALUES (?, ?, ?, ?, ?, ?, ?)\";\nmsg.payload = [\n    d.capteur_id,\n    d.piece,\n    d.type,\n    typeof d.valeur === \"number\" ? d.valeur : null,\n    d.etat || null,\n    d.unite || null,\n    ts\n];\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 720,
+        "y": 100,
+        "wires": [
+            [
+                "mysql_persist"
+            ]
+        ]
+    },
+    {
+        "id": "fn_sql_etat",
+        "type": "function",
+        "z": "tab_db_smarthome",
+        "name": "SQL INSERT etats_actionneurs",
+        "func": "const d = msg.payload;\nif (!d || !d.actionneur_id) return null;\nconst ts = (d.ts || new Date().toISOString()).slice(0, 19).replace(\"T\", \" \");\nmsg.topic = \"INSERT INTO etats_actionneurs (actionneur_id, piece, type_action, etat, source_declenchement, horodatage) VALUES (?, ?, 'ETAT_RAPPORTE', ?, ?, ?)\";\nmsg.payload = [d.actionneur_id, d.piece, d.etat, d.source || \"SIMULATEUR\", ts];\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 720,
+        "y": 200,
+        "wires": [
+            [
+                "mysql_persist"
+            ]
+        ]
+    },
+    {
+        "id": "mysql_persist",
+        "type": "mysql",
+        "z": "tab_db_smarthome",
+        "mydb": "cfg_mariadb",
+        "name": "MariaDB smarthome_db",
+        "x": 980,
+        "y": 180,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "mqtt_in_commandes_db",
+        "type": "mqtt in",
+        "z": "tab_db_smarthome",
+        "name": "Commandes actionneurs",
+        "topic": "maison/+/actionneur/+/commande",
+        "qos": "1",
+        "datatype": "json",
+        "broker": "cfg_mqtt_broker",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 160,
+        "y": 300,
+        "wires": [
+            [
+                "fn_sql_commande"
+            ]
+        ]
+    },
+    {
+        "id": "fn_sql_commande",
+        "type": "function",
+        "z": "tab_db_smarthome",
+        "name": "SQL INSERT commandes",
+        "func": "const d = msg.payload;\nconst parts = msg.topic.split(\"/\");\nconst piece = parts[1];\nconst actionneur = parts[3];\nif (!d || !actionneur) return null;\nconst ts = new Date().toISOString().slice(0, 19).replace(\"T\", \" \");\nmsg.topic = \"INSERT INTO etats_actionneurs (actionneur_id, piece, type_action, etat, source_declenchement, horodatage) VALUES (?, ?, 'COMMANDE', ?, ?, ?)\";\nmsg.payload = [actionneur, piece, d.etat || \"OFF\", d.source || \"NODE_RED\", ts];\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 420,
+        "y": 300,
+        "wires": [
+            [
+                "mysql_persist"
+            ]
+        ]
+    },
+    {
+        "id": "ui_auto_mqtt_temp",
+        "type": "mqtt in",
+        "z": "tab_ui_smarthome",
+        "name": "Température Salon",
+        "topic": "maison/salon/capteur/temp_01",
+        "qos": "1",
+        "datatype": "json",
+        "broker": "cfg_mqtt_broker",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 150,
+        "y": 160,
+        "wires": [
+            [
+                "ui_auto_fn_temp"
+            ]
+        ]
+    },
+    {
+        "id": "ui_auto_fn_temp",
+        "type": "function",
+        "z": "tab_ui_smarthome",
+        "name": "Extraire valeur °C",
+        "func": "msg.payload = Number(msg.payload.valeur);\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 360,
+        "y": 160,
+        "wires": [
+            [
+                "ui_auto_gauge_temp",
+                "ui_auto_chart_temp"
+            ]
+        ]
+    },
+    {
+        "id": "ui_auto_gauge_temp",
+        "type": "ui-gauge",
+        "z": "tab_ui_smarthome",
+        "name": "Jauge Température",
+        "group": "ui_auto_grp_capteurs",
+        "order": 1,
+        "value": "payload",
+        "valueType": "msg",
+        "width": "0",
+        "height": "0",
+        "gtype": "gauge-half",
+        "gstyle": "needle",
+        "title": "Température",
+        "alwaysShowTitle": false,
+        "units": "°C",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "14",
+                "color": "#050df0",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "19",
+                "color": "#1eff00",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "23",
+                "color": "#ea5353",
+                "text": "",
+                "textType": "label"
+            }
+        ],
+        "min": "14",
+        "max": "28",
+        "sizeThickness": "",
+        "sizeGap": "",
+        "sizeKeyThickness": "",
+        "className": "",
+        "x": 610,
+        "y": 140,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "ui_auto_chart_temp",
+        "type": "ui-chart",
+        "z": "tab_ui_smarthome",
+        "group": "ui_auto_grp_capteurs",
+        "name": "Historique Température",
+        "label": "Température (°C)",
+        "order": 2,
+        "chartType": "line",
+        "category": "topic",
+        "categoryType": "msg",
+        "xAxisLabel": "",
+        "xAxisProperty": "",
+        "xAxisPropertyType": "timestamp",
+        "xAxisType": "time",
+        "xAxisFormat": "",
+        "xAxisFormatType": "auto",
+        "xmin": "",
+        "xmax": "",
+        "yAxisLabel": "",
+        "yAxisProperty": "",
+        "yAxisPropertyType": "property",
+        "ymin": "",
+        "ymax": "",
+        "bins": "",
+        "stackSeries": false,
+        "pointRadius": "",
+        "showLegend": true,
+        "removeOlder": 1,
+        "removeOlderUnit": "3600",
+        "removeOlderPoints": "",
+        "colors": [
+            "#1f77b4",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "textColor": [
+            "#666666"
+        ],
+        "textColorDefault": true,
+        "gridColor": [
+            "#e5e5e5"
+        ],
+        "gridColorDefault": true,
+        "width": "0",
+        "height": "0",
+        "className": "",
+        "interpolation": "linear",
+        "x": 610,
+        "y": 180,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "ui_auto_mqtt_lux",
+        "type": "mqtt in",
+        "z": "tab_ui_smarthome",
+        "name": "Luminosité Salon",
+        "topic": "maison/salon/capteur/lux_01",
+        "qos": "1",
+        "datatype": "json",
+        "broker": "cfg_mqtt_broker",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 150,
+        "y": 260,
+        "wires": [
+            [
+                "ui_auto_fn_lux"
+            ]
+        ]
+    },
+    {
+        "id": "ui_auto_fn_lux",
+        "type": "function",
+        "z": "tab_ui_smarthome",
+        "name": "Extraire valeur lux",
+        "func": "msg.payload = Number(msg.payload.valeur);\nreturn msg;",
+        "outputs": 1,
+        "x": 360,
+        "y": 260,
+        "wires": [
+            [
+                "ui_auto_gauge_lux",
+                "ui_auto_chart_lux"
+            ]
+        ]
+    },
+    {
+        "id": "ui_auto_gauge_lux",
+        "type": "ui-gauge",
+        "z": "tab_ui_smarthome",
+        "name": "Jauge Luminosité",
+        "group": "ui_auto_grp_capteurs",
+        "order": 3,
+        "value": "payload",
+        "valueType": "msg",
+        "width": "0",
+        "height": "0",
+        "gtype": "gauge-half",
+        "gstyle": "needle",
+        "title": "Luminosité",
+        "alwaysShowTitle": false,
+        "units": "lux",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#898b89",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "220",
+                "color": "#ffc800",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "600",
+                "color": "#fb8804",
+                "text": "",
+                "textType": "label"
+            }
+        ],
+        "min": 0,
+        "max": "1000",
+        "sizeThickness": "",
+        "sizeGap": "",
+        "sizeKeyThickness": "",
+        "className": "",
+        "x": 590,
+        "y": 240,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "ui_auto_chart_lux",
+        "type": "ui-chart",
+        "z": "tab_ui_smarthome",
+        "group": "ui_auto_grp_capteurs",
+        "name": "Historique Luminosité",
+        "label": "Luminosité (lux)",
+        "order": 4,
+        "chartType": "line",
+        "category": "topic",
+        "categoryType": "msg",
+        "xAxisLabel": "",
+        "xAxisProperty": "",
+        "xAxisPropertyType": "timestamp",
+        "xAxisType": "time",
+        "xAxisFormat": "",
+        "xAxisFormatType": "auto",
+        "xmin": "",
+        "xmax": "",
+        "yAxisLabel": "",
+        "yAxisProperty": "",
+        "yAxisPropertyType": "property",
+        "ymin": "",
+        "ymax": "",
+        "bins": "",
+        "stackSeries": false,
+        "pointRadius": "",
+        "showLegend": true,
+        "removeOlder": 1,
+        "removeOlderUnit": "3600",
+        "removeOlderPoints": "",
+        "colors": [
+            "#1f77b4",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "textColor": [
+            "#666666"
+        ],
+        "textColorDefault": true,
+        "gridColor": [
+            "#e5e5e5"
+        ],
+        "gridColorDefault": true,
+        "width": "0",
+        "height": "0",
+        "className": "",
+        "interpolation": "linear",
+        "x": 610,
+        "y": 280,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "ui_auto_mqtt_lampe_etat",
+        "type": "mqtt in",
+        "z": "tab_ui_smarthome",
+        "name": "État Lampe",
+        "topic": "maison/salon/actionneur/lampe_salon/etat",
+        "qos": "1",
+        "datatype": "json",
+        "broker": "cfg_mqtt_broker",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 130,
+        "y": 360,
+        "wires": [
+            [
+                "ui_auto_fn_lampe_in"
+            ]
+        ]
+    },
+    {
+        "id": "ui_auto_fn_lampe_in",
+        "type": "function",
+        "z": "tab_ui_smarthome",
+        "name": "État réel Lampe",
+        "func": "msg.payload = (msg.payload.etat === \"ON\");\nreturn msg;",
+        "outputs": 1,
+        "x": 320,
+        "y": 360,
+        "wires": [
+            [
+                "ui_auto_sw_lampe"
+            ]
+        ]
+    },
+    {
+        "id": "ui_auto_sw_lampe",
+        "type": "ui-switch",
+        "z": "tab_ui_smarthome",
+        "name": "Lampe Salon",
+        "label": "Lampe Salon",
+        "group": "ui_auto_grp_actionneurs",
+        "order": 1,
+        "width": "0",
+        "height": "0",
+        "passthru": false,
+        "decouple": false,
+        "topic": "",
+        "topicType": "str",
+        "className": "",
+        "layout": "",
+        "clickableArea": "switch",
+        "onvalue": true,
+        "onvalueType": "bool",
+        "onicon": "",
+        "oncolor": "",
+        "offvalue": false,
+        "offvalueType": "bool",
+        "officon": "",
+        "offcolor": "",
+        "x": 510,
+        "y": 360,
+        "wires": [
+            [
+                "ui_auto_fn_lampe_out"
+            ]
+        ]
+    },
+    {
+        "id": "ui_auto_fn_lampe_out",
+        "type": "function",
+        "z": "tab_ui_smarthome",
+        "name": "Cmd Lampe",
+        "func": "return { topic: \"maison/salon/actionneur/lampe_salon/commande\", payload: { etat: msg.payload ? \"ON\" : \"OFF\", source: \"DASHBOARD\" } };",
+        "outputs": 1,
+        "x": 700,
+        "y": 360,
+        "wires": [
+            [
+                "ui_auto_mqtt_out"
+            ]
+        ]
+    },
+    {
+        "id": "ui_auto_mqtt_chauf_etat",
+        "type": "mqtt in",
+        "z": "tab_ui_smarthome",
+        "name": "État Chauffage",
+        "topic": "maison/salon/actionneur/chauffage_salon/etat",
+        "qos": "1",
+        "datatype": "json",
+        "broker": "cfg_mqtt_broker",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 140,
+        "y": 420,
+        "wires": [
+            [
+                "ui_auto_fn_chauf_in"
+            ]
+        ]
+    },
+    {
+        "id": "ui_auto_fn_chauf_in",
+        "type": "function",
+        "z": "tab_ui_smarthome",
+        "name": "État réel Chauffage",
+        "func": "msg.payload = (msg.payload.etat === \"ON\");\nreturn msg;",
+        "outputs": 1,
+        "x": 330,
+        "y": 420,
+        "wires": [
+            [
+                "ui_auto_sw_chauf"
+            ]
+        ]
+    },
+    {
+        "id": "ui_auto_sw_chauf",
+        "type": "ui-switch",
+        "z": "tab_ui_smarthome",
+        "name": "Chauffage Salon",
+        "label": "Chauffage Salon",
+        "group": "ui_auto_grp_actionneurs",
+        "order": 2,
+        "width": "0",
+        "height": "0",
+        "passthru": false,
+        "decouple": false,
+        "topic": "",
+        "topicType": "str",
+        "className": "",
+        "layout": "",
+        "clickableArea": "switch",
+        "onvalue": true,
+        "onvalueType": "bool",
+        "onicon": "",
+        "oncolor": "",
+        "offvalue": false,
+        "offvalueType": "bool",
+        "officon": "",
+        "offcolor": "",
+        "x": 520,
+        "y": 420,
+        "wires": [
+            [
+                "ui_auto_fn_chauf_out"
+            ]
+        ]
+    },
+    {
+        "id": "ui_auto_fn_chauf_out",
+        "type": "function",
+        "z": "tab_ui_smarthome",
+        "name": "Cmd Chauffage",
+        "func": "return { topic: \"maison/salon/actionneur/chauffage_salon/commande\", payload: { etat: msg.payload ? \"ON\" : \"OFF\", source: \"DASHBOARD\" } };",
+        "outputs": 1,
+        "x": 710,
+        "y": 420,
+        "wires": [
+            [
+                "ui_auto_mqtt_out"
+            ]
+        ]
+    },
+    {
+        "id": "ui_auto_mqtt_alarme_etat",
+        "type": "mqtt in",
+        "z": "tab_ui_smarthome",
+        "name": "État Alarme",
+        "topic": "maison/entree/actionneur/alarme_maison/etat",
+        "qos": "1",
+        "datatype": "json",
+        "broker": "cfg_mqtt_broker",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 130,
+        "y": 480,
+        "wires": [
+            [
+                "ui_auto_fn_alarme_in"
+            ]
+        ]
+    },
+    {
+        "id": "ui_auto_fn_alarme_in",
+        "type": "function",
+        "z": "tab_ui_smarthome",
+        "name": "État réel Alarme",
+        "func": "msg.payload = (msg.payload.etat === \"ACTIVEE\");\nreturn msg;",
+        "outputs": 1,
+        "x": 320,
+        "y": 480,
+        "wires": [
+            [
+                "ui_auto_sw_alarme"
+            ]
+        ]
+    },
+    {
+        "id": "ui_auto_sw_alarme",
+        "type": "ui-switch",
+        "z": "tab_ui_smarthome",
+        "name": "Alarme Maison",
+        "label": "Alarme Maison",
+        "group": "ui_auto_grp_actionneurs",
+        "order": 3,
+        "width": "0",
+        "height": "0",
+        "passthru": false,
+        "decouple": false,
+        "topic": "",
+        "topicType": "str",
+        "className": "",
+        "layout": "",
+        "clickableArea": "switch",
+        "onvalue": true,
+        "onvalueType": "bool",
+        "onicon": "",
+        "oncolor": "",
+        "offvalue": false,
+        "offvalueType": "bool",
+        "officon": "",
+        "offcolor": "",
+        "x": 510,
+        "y": 480,
+        "wires": [
+            [
+                "ui_auto_fn_alarme_out"
+            ]
+        ]
+    },
+    {
+        "id": "ui_auto_fn_alarme_out",
+        "type": "function",
+        "z": "tab_ui_smarthome",
+        "name": "Cmd Alarme",
+        "func": "return { topic: \"maison/entree/actionneur/alarme_maison/commande\", payload: { etat: msg.payload ? \"ACTIVEE\" : \"DESACTIVEE\", source: \"DASHBOARD\" } };",
+        "outputs": 1,
+        "x": 700,
+        "y": 480,
+        "wires": [
+            [
+                "ui_auto_mqtt_out"
+            ]
+        ]
+    },
+    {
+        "id": "ui_auto_mqtt_out",
+        "type": "mqtt out",
+        "z": "tab_ui_smarthome",
+        "name": "Commandes Dashboard MQTT",
+        "topic": "",
+        "qos": "1",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "cfg_mqtt_broker",
+        "x": 990,
+        "y": 420,
+        "wires": []
+    },
+    {
+        "id": "ui_auto_inj_alertes",
+        "type": "inject",
+        "z": "tab_ui_smarthome",
+        "name": "Rafraîchir alertes (5s)",
+        "repeat": "5",
+        "once": true,
+        "onceDelay": 1,
+        "x": 160,
+        "y": 560,
+        "wires": [
+            [
+                "ui_auto_fn_sql_alertes"
+            ]
+        ]
+    },
+    {
+        "id": "ui_auto_fn_sql_alertes",
+        "type": "function",
+        "z": "tab_ui_smarthome",
+        "name": "SELECT evenements",
+        "func": "// Le menu \"Niveau\" envoie msg.topic = \"niveau\" ; l'inject périodique n'a pas de topic.\nif (msg.topic === \"niveau\") { flow.set(\"niveau\", msg.payload); }\nconst niv = flow.get(\"niveau\") || \"TOUS\";\nmsg.topic = \"SELECT horodatage, niveau, categorie, message, mode_maison FROM evenements \" +\n            \"WHERE (? = 'TOUS' OR niveau = ?) ORDER BY horodatage DESC LIMIT 50\";\nmsg.payload = [niv, niv];\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 380,
+        "y": 560,
+        "wires": [
+            [
+                "ui_auto_mysql_alertes"
+            ]
+        ]
+    },
+    {
+        "id": "ui_auto_mysql_alertes",
+        "type": "mysql",
+        "z": "tab_ui_smarthome",
+        "mydb": "cfg_mariadb",
+        "name": "Lire evenements",
+        "x": 580,
+        "y": 560,
+        "wires": [
+            [
+                "ui_auto_table_alertes"
+            ]
+        ]
+    },
+    {
+        "id": "ui_auto_table_alertes",
+        "type": "ui-table",
+        "z": "tab_ui_smarthome",
+        "group": "ui_auto_grp_alertes",
+        "name": "Journal des Alertes",
+        "label": "",
+        "order": 1,
+        "width": "0",
+        "height": "0",
+        "maxrows": 20,
+        "autocols": true,
+        "showSearch": false,
+        "deselect": true,
+        "selectionType": "none",
+        "columns": [],
+        "mobileBreakpoint": "sm",
+        "mobileBreakpointType": "defaults",
+        "action": "replace",
+        "className": "",
+        "x": 790,
+        "y": 560,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "a2acffda444cca10",
+        "type": "function",
+        "z": "tab_db_smarthome",
+        "name": "Validation & Filtrage",
+        "func": "// 1. Validation syntaxique du JSON (évite l'arrêt sur trame malformée)\nlet data;\ntry {\n    data = (typeof msg.payload === 'string') ? JSON.parse(msg.payload) : msg.payload;\n    if (!data || typeof data !== 'object') {\n        throw new Error(\"Payload JSON vide ou non-objet\");\n    }\n} catch (err) {\n    node.warn(\"Trame JSON invalide ignorée sur \" + msg.topic + \" : \" + err.message);\n    return [null, { topic: msg.topic, payload: { erreur: \"JSON_INVALIDE\", brut: msg.payload } }];\n}\n\n// 2. Vérification de la structure minimale attendue\nif (!data.piece || (!data.capteur_id && !data.actionneur_id)) {\n    node.warn(\"Champs obligatoires manquants sur \" + msg.topic);\n    return [null, { topic: msg.topic, payload: { erreur: \"SCHEMA_INCOMPLET\", data } }];\n}\n\n// 2 bis. Horodatage obligatoire (complété par la plateforme s'il manque)\nif (!data.ts) { data.ts = new Date().toISOString(); }\n\n// 3. Filtrage des valeurs aberrantes (Plages physiques admissibles)\nconst limites = {\n    temperature: { min: -20.0, max: 60.0 },\n    luminosite:  { min: 0,     max: 100000 }\n};\n\nif (data.type && limites[data.type] !== undefined) {\n    const val = Number(data.valeur);\n    const { min, max } = limites[data.type];\n\n    if (Number.isNaN(val) || val < min || val > max) {\n        node.warn(`Valeur aberrante rejetée (${data.type} = ${data.valeur}) sur ${msg.topic}`);\n        return [null, { topic: msg.topic, payload: { erreur: \"VALEUR_ABERRANTE\", data } }];\n    }\n    data.valeur = val; // Normalisation numérique garantie\n}\n\n// Trame saine : transmission sur la sortie 1\nmsg.payload = data;\nreturn [msg, null];\n",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 420,
+        "y": 150,
+        "wires": [
+            [
+                "fn_sql_mesure",
+                "fn_sql_etat"
+            ],
+            [
+                "c04fd5f42fa51df1"
+            ]
+        ]
+    },
+    {
+        "id": "mqtt_in_val_capteurs",
+        "type": "mqtt in",
+        "z": "tab_db_smarthome",
+        "name": "Tous les capteurs",
+        "topic": "maison/+/capteur/+",
+        "qos": "1",
+        "datatype": "auto-detect",
+        "broker": "cfg_mqtt_broker",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 150,
+        "y": 100,
+        "wires": [
+            [
+                "a2acffda444cca10"
+            ]
+        ]
+    },
+    {
+        "id": "mqtt_in_val_etats",
+        "type": "mqtt in",
+        "z": "tab_db_smarthome",
+        "name": "États actionneurs",
+        "topic": "maison/+/actionneur/+/etat",
+        "qos": "1",
+        "datatype": "auto-detect",
+        "broker": "cfg_mqtt_broker",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 150,
+        "y": 200,
+        "wires": [
+            [
+                "a2acffda444cca10"
+            ]
+        ]
+    },
+    {
+        "id": "mqtt_in_lux_auto",
+        "type": "mqtt in",
+        "z": "tab_auto_smarthome",
+        "name": "Luminosité salon",
+        "topic": "maison/salon/capteur/lux_01",
+        "qos": "1",
+        "datatype": "json",
+        "broker": "cfg_mqtt_broker",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 150,
+        "y": 540,
+        "wires": [
+            [
+                "fn_memo_lux"
+            ]
+        ]
+    },
+    {
+        "id": "fn_memo_lux",
+        "type": "function",
+        "z": "tab_auto_smarthome",
+        "name": "Mémoriser lux",
+        "func": "const v = Number(msg.payload && msg.payload.valeur);\nif (!Number.isNaN(v)) {\n    global.set(\"dernier_lux\", v);\n}\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 400,
+        "y": 540,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "catch_db",
+        "type": "catch",
+        "z": "tab_db_smarthome",
+        "name": "Erreurs MariaDB",
+        "scope": [
+            "mysql_persist"
+        ],
+        "uncaught": false,
+        "x": 150,
+        "y": 500,
+        "wires": [
+            [
+                "dbg_db"
+            ]
+        ]
+    },
+    {
+        "id": "dbg_db",
+        "type": "debug",
+        "z": "tab_db_smarthome",
+        "name": "MariaDB indisponible ?",
+        "active": true,
+        "tosidebar": true,
+        "console": true,
+        "tostatus": true,
+        "complete": "error",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 420,
+        "y": 500,
+        "wires": []
+    },
+    {
+        "id": "lnk_out_mode_ui",
+        "type": "link out",
+        "z": "tab_auto_smarthome",
+        "name": "Mode -> dashboard",
+        "mode": "link",
+        "links": [
+            "lnk_in_mode_ui"
+        ],
+        "x": 600,
+        "y": 80,
+        "wires": []
+    },
+    {
+        "id": "lnk_in_mode_ui",
+        "type": "link in",
+        "z": "tab_ui_smarthome",
+        "name": "Mode courant",
+        "links": [
+            "lnk_out_mode_ui"
+        ],
+        "x": 150,
+        "y": 30,
+        "wires": [
+            [
+                "ui_txt_mode"
+            ]
+        ]
+    },
+    {
+        "id": "ui_txt_mode",
+        "type": "ui-text",
+        "z": "tab_ui_smarthome",
+        "group": "ui_auto_grp_mode",
+        "order": 2,
+        "width": "0",
+        "height": "0",
+        "name": "Occupation de la maison",
+        "label": "Mode automatique / occupants",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 380,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "catch_auto",
+        "type": "catch",
+        "z": "tab_auto_smarthome",
+        "name": "Erreurs",
+        "scope": null,
+        "uncaught": false,
+        "x": 150,
+        "y": 620,
+        "wires": [
+            [
+                "dbg_auto"
+            ]
+        ]
+    },
+    {
+        "id": "dbg_auto",
+        "type": "debug",
+        "z": "tab_auto_smarthome",
+        "name": "Erreur automatisation",
+        "active": true,
+        "tosidebar": true,
+        "console": true,
+        "tostatus": false,
+        "complete": "error",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 400,
+        "y": 620,
+        "wires": []
+    },
+    {
+        "id": "ui_auto_grp_entree",
+        "type": "ui-group",
+        "name": "Entrée & Passerelle",
+        "page": "ui_auto_page",
+        "width": "6",
+        "height": "1",
+        "order": 3,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
+        "id": "ui_auto_grp_shadow",
+        "type": "ui-group",
+        "name": "Device Shadow (désiré / rapporté)",
+        "page": "ui_auto_page",
+        "width": "12",
+        "height": "1",
+        "order": 5,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
+        "id": "ui_mqtt_porte",
+        "type": "mqtt in",
+        "z": "tab_ui_smarthome",
+        "name": "Porte d'entrée",
+        "topic": "maison/entree/capteur/door_01",
+        "qos": "1",
+        "datatype": "json",
+        "broker": "cfg_mqtt_broker",
+        "nl": false,
+        "rap": false,
+        "rh": 0,
+        "inputs": 0,
+        "x": 150,
+        "y": 620,
+        "wires": [
+            [
+                "ui_fn_porte"
+            ]
+        ]
+    },
+    {
+        "id": "ui_fn_porte",
+        "type": "function",
+        "z": "tab_ui_smarthome",
+        "name": "Libellé porte",
+        "func": "const e = msg.payload && msg.payload.etat;\nif (!e) return null;\nmsg.payload = (e === \"OUVERTE\") ? \"🔓 OUVERTE\" : \"🔒 FERMÉE\";\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 360,
+        "y": 620,
+        "wires": [
+            [
+                "ui_txt_porte"
+            ]
+        ]
+    },
+    {
+        "id": "ui_txt_porte",
+        "type": "ui-text",
+        "z": "tab_ui_smarthome",
+        "group": "ui_auto_grp_entree",
+        "order": 1,
+        "width": "0",
+        "height": "0",
+        "name": "État porte",
+        "label": "Porte d'entrée",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 580,
+        "y": 620,
+        "wires": []
+    },
+    {
+        "id": "ui_mqtt_pir",
+        "type": "mqtt in",
+        "z": "tab_ui_smarthome",
+        "name": "Détecteur de mouvement",
+        "topic": "maison/entree/capteur/pir_01",
+        "qos": "1",
+        "datatype": "json",
+        "broker": "cfg_mqtt_broker",
+        "nl": false,
+        "rap": false,
+        "rh": 0,
+        "inputs": 0,
+        "x": 150,
+        "y": 680,
+        "wires": [
+            [
+                "ui_fn_pir"
+            ]
+        ]
+    },
+    {
+        "id": "ui_fn_pir",
+        "type": "function",
+        "z": "tab_ui_smarthome",
+        "name": "Libellé mouvement",
+        "func": "const t = (msg.payload && msg.payload.ts) ? new Date(msg.payload.ts) : new Date();\nmsg.payload = \"Dernier mouvement à \" + t.toLocaleTimeString(\"fr-FR\");\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 360,
+        "y": 680,
+        "wires": [
+            [
+                "ui_txt_pir"
+            ]
+        ]
+    },
+    {
+        "id": "ui_txt_pir",
+        "type": "ui-text",
+        "z": "tab_ui_smarthome",
+        "group": "ui_auto_grp_entree",
+        "order": 2,
+        "width": "0",
+        "height": "0",
+        "name": "Dernier mouvement",
+        "label": "Mouvement (PIR)",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 580,
+        "y": 680,
+        "wires": []
+    },
+    {
+        "id": "ui_mqtt_statut",
+        "type": "mqtt in",
+        "z": "tab_ui_smarthome",
+        "name": "Statut passerelle",
+        "topic": "maison/systeme/passerelle/statut",
+        "qos": "1",
+        "datatype": "json",
+        "broker": "cfg_mqtt_broker",
+        "nl": false,
+        "rap": false,
+        "rh": 0,
+        "inputs": 0,
+        "x": 150,
+        "y": 740,
+        "wires": [
+            [
+                "ui_fn_statut"
+            ]
+        ]
+    },
+    {
+        "id": "ui_fn_statut",
+        "type": "function",
+        "z": "tab_ui_smarthome",
+        "name": "Statut + événement",
+        "func": "const p = msg.payload;\nif (!p || typeof p !== \"object\") return [null, null];\nconst s = (p.statut === \"ONLINE\") ? \"ONLINE\" : \"OFFLINE\";\nconst affichage = { payload: (s === \"ONLINE\" ? \"🟢 \" : \"🔴 \") + s };\nif (context.get(\"prev\") === s) return [affichage, null];\ncontext.set(\"prev\", s);\nreturn [affichage, {\n    topic: \"INSERT INTO evenements (niveau, categorie, message, mode_maison) VALUES (?, ?, ?, ?)\",\n    payload: [s === \"ONLINE\" ? \"INFO\" : \"CRITIQUE\", \"PASSERELLE\", \"Passerelle \" + s,\n              global.get(\"mode_maison\") || \"PRESENCE\"]\n}];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 360,
+        "y": 740,
+        "wires": [
+            [
+                "ui_txt_statut"
+            ],
+            [
+                "ui_mysql_evt"
+            ]
+        ]
+    },
+    {
+        "id": "ui_txt_statut",
+        "type": "ui-text",
+        "z": "tab_ui_smarthome",
+        "group": "ui_auto_grp_entree",
+        "order": 3,
+        "width": "0",
+        "height": "0",
+        "name": "Statut passerelle",
+        "label": "Passerelle",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 580,
+        "y": 720,
+        "wires": []
+    },
+    {
+        "id": "ui_mysql_evt",
+        "type": "mysql",
+        "z": "tab_ui_smarthome",
+        "mydb": "cfg_mariadb",
+        "name": "MariaDB evenements",
+        "x": 600,
+        "y": 770,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "ui_mqtt_shadow_cmd",
+        "type": "mqtt in",
+        "z": "tab_ui_smarthome",
+        "name": "Commandes (désiré)",
+        "topic": "maison/+/actionneur/+/commande",
+        "qos": "1",
+        "datatype": "json",
+        "broker": "cfg_mqtt_broker",
+        "nl": false,
+        "rap": false,
+        "rh": 0,
+        "inputs": 0,
+        "x": 150,
+        "y": 840,
+        "wires": [
+            [
+                "ui_fn_shadow"
+            ]
+        ]
+    },
+    {
+        "id": "ui_mqtt_shadow_etat",
+        "type": "mqtt in",
+        "z": "tab_ui_smarthome",
+        "name": "États (rapporté)",
+        "topic": "maison/+/actionneur/+/etat",
+        "qos": "1",
+        "datatype": "json",
+        "broker": "cfg_mqtt_broker",
+        "nl": false,
+        "rap": false,
+        "rh": 0,
+        "inputs": 0,
+        "x": 150,
+        "y": 900,
+        "wires": [
+            [
+                "ui_fn_shadow"
+            ]
+        ]
+    },
+    {
+        "id": "ui_fn_shadow",
+        "type": "function",
+        "z": "tab_ui_smarthome",
+        "name": "Device shadow",
+        "func": "const parts = (msg.topic || \"\").split(\"/\");\nif (parts.length !== 5 || parts[0] !== \"maison\" || parts[2] !== \"actionneur\") return null;\nconst id = parts[3], type = parts[4], p = msg.payload;\nconst etatsValides = id === \"alarme_maison\" ? [\"ACTIVEE\", \"DESACTIVEE\"] : [\"ON\", \"OFF\"];\nif (!p || typeof p !== \"object\" || ![\"commande\", \"etat\"].includes(type) || !etatsValides.includes(p.etat)) {\n    node.warn(\"État actionneur invalide ignoré sur \" + msg.topic);\n    return null;\n}\nconst sh = global.get(\"shadow\") || {};\nconst e = sh[id] || { actionneur: id, piece: parts[1], desire: \"-\", rapporte: \"-\" };\nif (type === \"commande\") { e.desire = p.etat; e.source = p.source || \"INCONNUE\"; }\nelse { e.rapporte = p.etat; if (e.desire === \"-\") e.desire = p.etat; }\ne.statut = e.desire !== \"-\" && e.rapporte !== \"-\" && e.desire === e.rapporte ? \"SYNCHRONISÉ\" : \"EN ATTENTE\";\ne.maj = new Date().toLocaleTimeString(\"fr-FR\");\nsh[id] = e;\nglobal.set(\"shadow\", sh);\nmsg.payload = Object.values(sh).map(x => ({ actionneur: x.actionneur, piece: x.piece, desire: x.desire, rapporte: x.rapporte, statut: x.statut, derniere_source: x.source || \"\", maj: x.maj }));\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 400,
+        "y": 870,
+        "wires": [
+            [
+                "ui_tbl_shadow"
+            ]
+        ]
+    },
+    {
+        "id": "ui_tbl_shadow",
+        "type": "ui-table",
+        "z": "tab_ui_smarthome",
+        "group": "ui_auto_grp_shadow",
+        "name": "Device Shadow",
+        "label": "",
+        "order": 1,
+        "width": "0",
+        "height": "0",
+        "maxrows": 10,
+        "autocols": true,
+        "showSearch": false,
+        "deselect": true,
+        "selectionType": "none",
+        "columns": [],
+        "mobileBreakpoint": "sm",
+        "mobileBreakpointType": "defaults",
+        "action": "replace",
+        "className": "",
+        "x": 640,
+        "y": 870,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "ui_dd_niveau",
+        "type": "ui-dropdown",
+        "z": "tab_ui_smarthome",
+        "group": "ui_auto_grp_alertes",
+        "name": "Filtre niveau",
+        "label": "Niveau",
+        "tooltip": "",
+        "order": 0,
+        "width": "0",
+        "height": "0",
+        "passthru": false,
+        "multiple": false,
+        "options": [
+            {
+                "label": "Tous",
+                "value": "TOUS",
+                "type": "str"
+            },
+            {
+                "label": "INFO",
+                "value": "INFO",
+                "type": "str"
+            },
+            {
+                "label": "ATTENTION",
+                "value": "ATTENTION",
+                "type": "str"
+            },
+            {
+                "label": "CRITIQUE",
+                "value": "CRITIQUE",
+                "type": "str"
+            }
+        ],
+        "payload": "",
+        "topic": "niveau",
+        "topicType": "str",
+        "className": "",
+        "x": 150,
+        "y": 610,
+        "wires": [
+            [
+                "ui_auto_fn_sql_alertes"
+            ]
+        ]
+    }
+]

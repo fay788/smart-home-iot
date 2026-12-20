@@ -1,0 +1,110 @@
+name: smarthome
+
+services:
+  broker:
+    image: eclipse-mosquitto:2
+    container_name: smarthome_broker
+    restart: unless-stopped
+    ports:
+      # Publié uniquement sur la machine locale (tests avec mosquitto_pub/sub)
+      - "127.0.0.1:1883:1883"
+    volumes:
+      - ./mosquitto/config:/mosquitto/config:ro
+      - mosquitto_data:/mosquitto/data
+      - mosquitto_log:/mosquitto/log
+    networks:
+      - iot_net
+
+  db:
+    image: mariadb:10.11
+    container_name: smarthome_db
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${MYSQL_DATABASE}
+      MARIADB_USER: ${MYSQL_USER}
+      MARIADB_PASSWORD: ${MYSQL_PASSWORD}
+      TZ: ${TZ:-Africa/Casablanca}
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - iot_net
+    # Aucun port publié : la base n'est joignable que depuis le réseau Docker
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  nodered:
+    build: ./nodered
+    container_name: smarthome_nodered
+    restart: unless-stopped
+    # .env fournit les identifiants MQTT / MariaDB / admin au conteneur
+    # (le script de démarrage en génère flows_cred.json, rien n'est écrit en dur)
+    env_file:
+      - .env
+    environment:
+      TZ: ${TZ:-Africa/Casablanca}
+      FORCE_FLOWS: ${FORCE_FLOWS:-0}
+    ports:
+      - "${NODERED_PORT:-1880}:1880"
+    volumes:
+      - nodered_data:/data
+    depends_on:
+      broker:
+        condition: service_started
+      db:
+        condition: service_healthy
+    networks:
+      - iot_net
+
+  simulator:
+    build: ./simulator
+    container_name: smarthome_simulator
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      SIM_DEMO_MODE: ${SIM_DEMO_MODE:-0}
+    volumes:
+      - simulator_data:/data
+    depends_on:
+      broker:
+        condition: service_started
+    networks:
+      - iot_net
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    container_name: smarthome_grafana
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-changer_moi}
+      TZ: ${TZ:-Africa/Casablanca}
+    ports:
+      - "${GRAFANA_PORT:-3000}:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - iot_net
+
+volumes:
+  mosquitto_data:
+  mosquitto_log:
+  db_data:
+  nodered_data:
+  simulator_data:
+  grafana_data:
+
+networks:
+  iot_net:
+    driver: bridge
